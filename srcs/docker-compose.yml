@@ -1,6 +1,7 @@
 services:
   mariadb:
     build: ./requirements/mariadb
+    image: mariadb
     container_name: mariadb
     volumes:
       - database-volume:/var/lib/mysql
@@ -12,6 +13,7 @@ services:
 
   wordpress:
     build: ./requirements/wordpress
+    image: wordpress
     container_name: wordpress
     volumes:
       - website-volume:/var/www/html
@@ -24,7 +26,11 @@ services:
     restart: always
 
   nginx:
-    build: ./requirements/nginx
+    build:
+      context: ./requirements/nginx
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME}
+    image: nginx
     container_name: nginx
     volumes:
       - website-volume:/var/www/html
@@ -40,9 +46,19 @@ services:
 volumes:
   database-volume:
     name: database-volume
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/dexter/data/database
 
   website-volume:
     name: website-volume
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/dexter/data/website
 
 
 networks:

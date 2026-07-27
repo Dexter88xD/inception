@@ -2,6 +2,11 @@
 
 set -e
 
+if [ ! -x /usr/local/bin/wp ]; then
+    wget -q https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -O /usr/local/bin/wp
+    chmod +x /usr/local/bin/wp
+fi
+
 if [ ! -f "/var/www/html/wp-config.php" ]; then
 
     echo "Installing WordPress..."
@@ -36,6 +41,27 @@ if [ ! -f "/var/www/html/wp-config.php" ]; then
     sed -i "s/localhost/${DB_HOST}/" \
         /var/www/html/wp-config.php
 
+fi
+
+if ! wp core is-installed --path=/var/www/html --allow-root >/dev/null 2>&1; then
+    echo "Installing WordPress site..."
+    wp core install \
+        --path=/var/www/html \
+        --allow-root \
+        --url="https://${DOMAIN_NAME}" \
+        --title="${WP_SITE_TITLE}" \
+        --admin_user="${WP_ADMIN_USER}" \
+        --admin_password="${WP_ADMIN_PASSWORD}" \
+        --admin_email="${WP_ADMIN_EMAIL}"
+
+    echo "Creating additional WordPress user..."
+    wp user create \
+        --path=/var/www/html \
+        --allow-root \
+        "${WP_USER_LOGIN}" \
+        "${WP_USER_EMAIL}" \
+        --user_pass="${WP_USER_PASSWORD}" \
+        --role=subscriber
 fi
 
 

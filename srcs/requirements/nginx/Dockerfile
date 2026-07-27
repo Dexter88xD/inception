@@ -1,5 +1,7 @@
 FROM debian:12
 
+ARG DOMAIN_NAME=sohamdan.42.fr
+
 RUN apt-get update && \
     apt-get install -y \
         nginx \
@@ -15,10 +17,12 @@ RUN openssl req -x509 -nodes \
     -newkey rsa:2048 \
     -keyout /etc/nginx/ssl/nginx.key \
     -out /etc/nginx/ssl/nginx.crt \
-    -subj "/C=MA/ST=Rabat/L=Rabat/O=42/CN=localhost"
+    -subj "/C=MA/ST=Rabat/L=Rabat/O=42/CN=${DOMAIN_NAME}"
 
 
 COPY conf/default.conf /etc/nginx/sites-available/default
+
+RUN sed -i "s/__DOMAIN_NAME__/${DOMAIN_NAME}/" /etc/nginx/sites-available/default
 
 
 RUN rm -f /etc/nginx/sites-enabled/default && \
