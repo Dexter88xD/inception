@@ -1,0 +1,50 @@
+services:
+  mariadb:
+    build: ./srcs/mariadb
+    container_name: mariadb
+    volumes:
+      - database-volume:/var/lib/mysql
+    networks:
+      - inception-network
+    env_file:
+      - .env
+    restart: always
+
+  wordpress:
+    build: ./srcs/wordpress
+    container_name: wordpress
+    volumes:
+      - website-volume:/var/www/html
+    networks:
+      - inception-network
+    depends_on:
+      - mariadb
+    env_file:
+      - .env
+    restart: always
+
+  nginx:
+    build: ./srcs/nginx
+    container_name: nginx
+    volumes:
+      - website-volume:/var/www/html
+    ports:
+      - "443:443"
+    networks:
+      - inception-network
+    depends_on:
+      - wordpress
+    restart: always
+
+
+volumes:
+  database-volume:
+    name: database-volume
+
+  website-volume:
+    name: website-volume
+
+
+networks:
+  inception-network:
+    name: inception-network
