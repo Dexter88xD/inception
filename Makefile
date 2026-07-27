@@ -24,7 +24,7 @@ RESET        = \033[0m
 # ──────────────────────────────────────────────────────────────────────────────
 
 COMPOSE = docker compose
-COMPOSE_FILE = docker-compose.yml
+COMPOSE_FILE = srcs/docker-compose.yml
 
 # ──────────────────────────────────────────────────────────────────────────────
 # TARGETS

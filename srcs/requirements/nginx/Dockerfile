@@ -18,7 +18,7 @@ RUN openssl req -x509 -nodes \
     -subj "/C=MA/ST=Rabat/L=Rabat/O=42/CN=localhost"
 
 
-COPY default.conf /etc/nginx/sites-available/default
+COPY conf/default.conf /etc/nginx/sites-available/default
 
 
 RUN rm -f /etc/nginx/sites-enabled/default && \

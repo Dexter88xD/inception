@@ -1,17 +1,17 @@
 services:
   mariadb:
-    build: ./srcs/mariadb
+    build: ./requirements/mariadb
     container_name: mariadb
     volumes:
       - database-volume:/var/lib/mysql
     networks:
       - inception-network
     env_file:
-      - .env
+      - ./.env
     restart: always
 
   wordpress:
-    build: ./srcs/wordpress
+    build: ./requirements/wordpress
     container_name: wordpress
     volumes:
       - website-volume:/var/www/html
@@ -20,11 +20,11 @@ services:
     depends_on:
       - mariadb
     env_file:
-      - .env
+      - ./.env
     restart: always
 
   nginx:
-    build: ./srcs/nginx
+    build: ./requirements/nginx
     container_name: nginx
     volumes:
       - website-volume:/var/www/html
