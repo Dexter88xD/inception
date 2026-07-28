@@ -82,6 +82,11 @@ volumes:
 
   adminer-volume:
     name: adminer-volume
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/sohamdan/data/adminer
 
 networks:
   inception-network:

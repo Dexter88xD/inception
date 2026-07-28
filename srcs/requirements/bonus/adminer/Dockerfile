@@ -10,7 +10,7 @@ RUN apt-get update && \
 RUN mkdir -p /var/www/adminer
 
 RUN wget -O /var/www/adminer/index.php \
-    https://www.adminer.org/adminer-5.5.1.php
+    https://www.adminer.org/latest.php
 
 RUN sed -i \
     's|^listen = .*|listen = 9000|' \

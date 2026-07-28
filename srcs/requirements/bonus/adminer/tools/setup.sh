@@ -3,4 +3,4 @@ set -e
 
 mkdir -p /run/php
 
-exec php-fpm -F
+exec php-fpm8.2 -F
