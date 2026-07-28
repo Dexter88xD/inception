@@ -2,6 +2,10 @@
 
 set -e
 
+DB_PASSWORD="$(cat "${DB_PASSWORD_FILE}")"
+WP_ADMIN_PASSWORD="$(cat "${WP_ADMIN_PASSWORD_FILE}")"
+WP_USER_PASSWORD="$(cat "${WP_USER_PASSWORD_FILE}")"
+
 if [ ! -x /usr/local/bin/wp ]; then
     wget -q https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -O /usr/local/bin/wp
     chmod +x /usr/local/bin/wp

@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+DB_PASSWORD="$(cat "${DB_PASSWORD_FILE}")"
+MARIADB_ROOT_PASSWORD="$(cat "${MARIADB_ROOT_PASSWORD_FILE}")"
+
 # Initialise MariaDB data directory if empty
 if [ ! -d "/var/lib/mysql/mysql" ]; then
     echo "Initializing MariaDB system tables..."
