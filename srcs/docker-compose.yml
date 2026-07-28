@@ -50,7 +50,7 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: /home/dexter/data/database
+      device: /home/sohamdan/data/database
 
   website-volume:
     name: website-volume
@@ -58,7 +58,7 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: /home/dexter/data/website
+      device: /home/sohamdan/data/website
 
 
 networks:
