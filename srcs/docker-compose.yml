@@ -41,12 +41,25 @@ services:
     container_name: nginx
     volumes:
       - website-volume:/var/www/html
+      - adminer-volume:/var/www/adminer
     ports:
       - "443:443"
     networks:
       - inception-network
     depends_on:
       - wordpress
+      - adminer
+    restart: always
+
+  adminer:
+    build: ./requirements/bonus/adminer
+    container_name: adminer
+    volumes:
+      - adminer-volume:/var/www/adminer
+    networks:
+      - inception-network
+    depends_on:
+      - mariadb
     restart: always
 
 
@@ -67,6 +80,8 @@ volumes:
       o: bind
       device: /home/sohamdan/data/website
 
+  adminer-volume:
+    name: adminer-volume
 
 networks:
   inception-network:
