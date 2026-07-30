@@ -68,6 +68,47 @@ if ! wp core is-installed --path=/var/www/html --allow-root >/dev/null 2>&1; the
         --role=subscriber
 fi
 
+echo "Configuring Redis cache..."
+
+wp config set WP_CACHE true \
+    --path=/var/www/html \
+    --allow-root \
+    --raw \
+    --type=constant
+
+wp config set WP_REDIS_HOST "'redis'" \
+    --path=/var/www/html \
+    --allow-root \
+    --raw \
+    --type=constant
+
+wp config set WP_REDIS_PORT 6379 \
+    --path=/var/www/html \
+    --allow-root \
+    --raw \
+    --type=constant
+
+wp config set WP_REDIS_GRACEFUL true \
+    --path=/var/www/html \
+    --allow-root \
+    --raw \
+    --type=constant
+
+if ! wp plugin is-installed redis-cache --path=/var/www/html --allow-root >/dev/null 2>&1; then
+    wp plugin install redis-cache \
+        --path=/var/www/html \
+        --allow-root \
+        --activate
+else
+    wp plugin activate redis-cache \
+        --path=/var/www/html \
+        --allow-root
+fi
+
+wp redis enable \
+    --path=/var/www/html \
+    --allow-root
+
 
 echo "Setting permissions..."
 

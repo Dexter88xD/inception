@@ -5,6 +5,8 @@ RUN apt-get update && \
         php8.2-fpm \
         php8.2-cli \
         php8.2-mysql \
+        php8.2-redis \
+        unzip \
         wget \
         tar && \
     rm -rf /var/lib/apt/lists/*

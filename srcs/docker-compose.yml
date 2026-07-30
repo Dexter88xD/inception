@@ -24,6 +24,7 @@ services:
       - inception-network
     depends_on:
       - mariadb
+      - redis
     env_file:
       - ./.env
     secrets:
@@ -51,8 +52,10 @@ services:
       - adminer
     restart: always
 
+#bonus services
   adminer:
     build: ./requirements/bonus/adminer
+    image: adminer
     container_name: adminer
     volumes:
       - adminer-volume:/var/www/adminer
@@ -62,6 +65,13 @@ services:
       - mariadb
     restart: always
 
+  redis:
+    build: ./requirements/bonus/redis
+    image: redis
+    container_name: redis
+    restart: always
+    networks:
+      - inception-network
 
 volumes:
   database-volume:
