@@ -88,6 +88,14 @@ services:
       - ftp_password
     restart: always
 
+  static-site:
+    build: ./requirements/bonus/static-site
+    image: static-site
+    container_name: static-site
+    networks:
+      - inception-network
+    restart: always
+
 volumes:
   database-volume:
     name: database-volume
