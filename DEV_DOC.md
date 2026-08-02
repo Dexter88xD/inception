@@ -29,12 +29,29 @@ Create the runtime configuration file:
 srcs/.env
 ```
 
-The `.env` file contains non-sensitive configuration values used by Docker Compose, such as:
+The `.env` file uses standard `KEY=VALUE` lines and must be placed next to `srcs/docker-compose.yml`.
+It contains only non-sensitive configuration values used by Docker Compose and the startup scripts.
 
-* Domain name.
-* Database name.
-* Database user.
-* Service configuration values.
+Example structure:
+
+```env
+DOMAIN_NAME=sohamdan.42.fr
+DB_NAME=wordpress
+DB_USER=wp_user
+DB_HOST=mariadb
+WP_SITE_TITLE=Inception
+WP_ADMIN_USER=admin
+WP_ADMIN_EMAIL=admin@example.com
+WP_USER_LOGIN=subscriber
+WP_USER_EMAIL=subscriber@example.com
+```
+
+Notes:
+
+* `DOMAIN_NAME` is used by Nginx and WordPress.
+* `DB_NAME`, `DB_USER`, and `DB_HOST` are used by WordPress and MariaDB.
+* `WP_SITE_TITLE`, `WP_ADMIN_USER`, `WP_ADMIN_EMAIL`, `WP_USER_LOGIN`, and `WP_USER_EMAIL` are used during the WordPress first-time setup.
+* Passwords are not stored in `.env`; they are kept in the `secrets/` directory and mounted as Docker secrets.
 
 Sensitive information such as passwords is stored separately in the project's `secrets/` directory and injected into the containers during startup.
 

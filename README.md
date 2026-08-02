@@ -64,6 +64,22 @@ Before running the project, ensure that:
 srcs/.env
 ```
 
+The file should contain plain `KEY=VALUE` pairs for non-sensitive settings only, for example:
+
+```env
+DOMAIN_NAME=sohamdan.42.fr
+DB_NAME=wordpress
+DB_USER=wp_user
+DB_HOST=mariadb
+WP_SITE_TITLE=Inception
+WP_ADMIN_USER=admin
+WP_ADMIN_EMAIL=admin@example.com
+WP_USER_LOGIN=subscriber
+WP_USER_EMAIL=subscriber@example.com
+```
+
+Passwords are stored separately under `secrets/` and are not part of `.env`.
+
 4. The domain name configured in the environment file is correctly mapped to your machine.
 
 Example hosts file entry:

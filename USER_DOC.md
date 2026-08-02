@@ -96,6 +96,23 @@ Configuration values are located in:
 srcs/.env
 ```
 
+The `.env` file should be created as plain `KEY=VALUE` entries next to `srcs/docker-compose.yml`.
+It should contain only the non-sensitive values needed by the stack:
+
+```env
+DOMAIN_NAME=sohamdan.42.fr
+DB_NAME=wordpress
+DB_USER=wp_user
+DB_HOST=mariadb
+WP_SITE_TITLE=Inception
+WP_ADMIN_USER=admin
+WP_ADMIN_EMAIL=admin@example.com
+WP_USER_LOGIN=subscriber
+WP_USER_EMAIL=subscriber@example.com
+```
+
+Use your own domain name, site title, and user details. Keep passwords out of this file.
+
 Sensitive credentials are stored as Docker secrets:
 
 ```text
