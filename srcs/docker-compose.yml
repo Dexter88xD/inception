@@ -60,6 +60,8 @@ services:
     container_name: adminer
     volumes:
       - adminer-volume:/var/www/adminer
+    ports:
+      - "8080:8080"
     networks:
       - inception-network
     depends_on:

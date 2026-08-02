@@ -1,6 +1,4 @@
 #!/bin/bash
 set -e
 
-mkdir -p /run/php
-
-exec php-fpm8.2 -F
+exec php -S 0.0.0.0:8080 -t /var/www/adminer
