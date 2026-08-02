@@ -1,5 +1,4 @@
 #!/bin/bash
-
 set -e
 
 DB_PASSWORD="$(cat "${DB_PASSWORD_FILE}")"

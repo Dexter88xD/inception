@@ -1,80 +1,139 @@
 # User Documentation
 
 ## What The Stack Provides
-This project deploys a simple web stack made of three services:
 
-- MariaDB stores the WordPress database.
-- WordPress runs the application layer through PHP-FPM.
-- Nginx acts as the public HTTPS reverse proxy.
+This project provides a complete WordPress web infrastructure running with Docker.
 
-The stack is intended to expose a single website over HTTPS while keeping the database and PHP service private inside the Docker network.
+The main services are:
+
+* **Nginx:** The public entry point of the stack. It handles HTTPS connections and forwards requests to WordPress.
+* **WordPress + PHP-FPM:** Runs the website application and processes PHP requests.
+* **MariaDB:** Stores all WordPress database information.
+
+Additional bonus services included in the stack:
+
+* **Redis:** Provides object caching support for WordPress.
+* **Adminer:** Provides a web interface for managing the database.
+* **FTP:** Allows access to the WordPress files through FTP.
+* **Uptime Kuma:** Provides service monitoring.
+
+The database and internal services are isolated inside the Docker network. Users access the website through Nginx rather than connecting directly to backend services.
+
+---
 
 ## Start And Stop The Project
-From the repository root, use the Makefile:
+
+From the repository root, start the project with:
 
 ```bash
 make
 ```
 
-This builds the images and starts the containers in the background.
+This builds the Docker images and starts all services.
 
-To stop the stack:
+To stop the running containers:
 
 ```bash
 make down
 ```
 
-Other useful commands:
+Useful management commands:
 
 ```bash
-make restart
-make logs
-make ps
-make fclean
+make restart   # Restart the stack
+make logs      # Display service logs
+make ps        # Show running containers
+make clean     # Remove containers and images
+make fclean    # Full cleanup
 ```
 
-## Access The Website And Administration Panel
-The website is served over HTTPS on the domain configured in `srcs/.env`. In the current setup, the expected domain is `sohamdan.42.fr`.
+---
 
-After starting the stack, open the website in your browser with:
+## Access The Website And Administration Panels
+
+The website is available through HTTPS using the configured domain from `srcs/.env`.
+
+Current domain:
 
 ```text
 https://sohamdan.42.fr
 ```
 
-The WordPress administration panel is available at:
+The WordPress administration panel can be accessed at:
 
 ```text
 https://sohamdan.42.fr/wp-admin
 ```
 
-If the domain does not resolve on your machine, add it to your local hosts file so it points to `127.0.0.1`.
+The database administration interface is available through Adminer:
+
+```text
+https://sohamdan.42.fr/adminer
+```
+
+If the domain does not work, add an entry to your local hosts file:
+
+```text
+127.0.0.1 sohamdan.42.fr
+```
+
+---
 
 ## Locate And Manage Credentials
-The stack reads runtime credentials and configuration values from `srcs/.env`.
 
-That file contains the values used by MariaDB, WordPress, and Nginx, including database credentials, the WordPress admin account, the regular WordPress user, and the domain name.
+Credentials are stored outside Docker images.
 
-If you keep additional local secret material, store it under `secrets/` and avoid committing it to the repository.
+Configuration values are located in:
+
+```text
+srcs/.env
+```
+
+Sensitive credentials are stored as Docker secrets:
+
+```text
+secrets/
+```
+
+These files contain values such as:
+
+* MariaDB passwords.
+* WordPress administrator credentials.
+* FTP credentials.
+
+Credentials should be modified from the host filesystem before rebuilding or restarting the stack.
+
+Do not edit credential files directly inside running containers because changes may be lost when containers are recreated.
+
+---
 
 ## Check That The Services Are Running Correctly
-Use the following checks after startup:
+
+To check the running containers:
 
 ```bash
 make ps
 ```
 
-This should show running containers for `mariadb`, `wordpress`, and `nginx`.
+All expected services should appear with a running status.
 
-You can also inspect the logs:
+To inspect service logs:
 
 ```bash
 make logs
 ```
 
-The stack is healthy when:
+The stack is working correctly when:
 
-- Nginx is reachable over HTTPS.
-- WordPress loads in the browser.
-- The admin page accepts the configured credentials.
-- The MariaDB and WordPress containers stay up without restart loops.
+* Nginx responds through HTTPS.
+* The WordPress website loads normally.
+* The WordPress administration panel is accessible.
+* Adminer can connect to the database.
+* Containers remain running without repeated restarts.
+* Redis and other bonus services start successfully if enabled.
+
+For additional debugging, individual container logs can be checked with:
+
+```bash
+docker logs <container_name>
+```

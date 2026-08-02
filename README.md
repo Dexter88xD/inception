@@ -3,77 +3,117 @@
 # Inception
 
 ## Description
-Inception is a system administration project that builds a small but complete web infrastructure with Docker. The goal is to deploy a WordPress site backed by MariaDB and served securely through Nginx, while understanding how containers, networking, persistent storage, and service orchestration work together.
 
-This repository is organized around three services:
-
-- MariaDB for the database layer.
-- WordPress with PHP-FPM for the application layer.
-- Nginx as the reverse proxy and TLS endpoint.
+Inception is a system administration project that builds a small but complete web infrastructure using Docker. The goal is to deploy a secure WordPress website backed by MariaDB and served through Nginx, while learning how containerisation, service isolation, networking, persistence, and infrastructure management work together.
 
 ## Project Description
-The project uses Docker to split the infrastructure into isolated services that communicate through a dedicated bridge network. Each service is built from its own Dockerfile and configured through the files under `srcs/requirements/`. The compose file is located at `srcs/docker-compose.yml`, and the build workflow is driven from the root `Makefile`.
 
-The sources included in the project are the Dockerfiles, service configuration files, setup scripts, the compose file, the Makefile, and the `secrets/` directory for sensitive values. WordPress and WP-CLI are fetched from their official upstream sources during container setup, while MariaDB, Nginx, PHP-FPM, and OpenSSL come from Debian 12 packages.
+This repository implements the infrastructure as a collection of independent Docker services. Each service has its own Dockerfile and configuration files located under `srcs/requirements/`.
 
-Main design choices:
+The Docker Compose configuration located at `srcs/docker-compose.yml` defines the services, networks, volumes, and secrets required by the stack. The root `Makefile` provides simple commands to build, start, stop, and manage the complete infrastructure.
 
-- One service per container to keep responsibilities separated.
-- A dedicated Docker network so Nginx can reach WordPress and WordPress can reach MariaDB without exposing internal services directly.
-- Persistent storage for the database and website data so containers can be recreated without losing state.
-- HTTPS on port 443 only, with Nginx acting as the public entry point.
-- Credentials kept out of the images and handled separately from non-sensitive runtime configuration.
+The project sources include:
 
-Comparison of the main choices:
+* Dockerfiles used to create each service image.
+* Configuration files for Nginx, MariaDB, WordPress, PHP-FPM, and additional services.
+* Startup scripts used to initialise containers.
+* Docker Compose configuration.
+* Makefile commands.
+* Secret files used to store sensitive credentials separately from the images.
 
-| Topic | Choice in this project | Why |
-| --- | --- | --- |
-| Virtual Machines vs Docker | Docker containers | Lighter weight, faster to rebuild, and better suited to a small service-based stack. |
-| Secrets vs Environment Variables | Secrets for sensitive data, environment variables for non-sensitive settings | Credentials should stay out of images and logs, while configuration values such as hostnames or site names are convenient as environment variables. |
-| Docker Network vs Host Network | Docker bridge network | Keeps services isolated, gives predictable service names, and avoids exposing internal ports unnecessarily. |
-| Docker Volumes vs Bind Mounts | Persistent host-backed storage for database and website data | Data survives container recreation and can be inspected or backed up from the host. |
+The stack uses Debian-based images and includes software components such as Nginx, WordPress, WP-CLI, MariaDB, PHP-FPM, OpenSSL, and the required system packages.
+
+### Main Design Choices
+
+* **One service per container:** Each container has a single responsibility, making the architecture easier to understand, maintain, and debug.
+* **Dedicated Docker network:** Services communicate through an isolated bridge network instead of exposing unnecessary ports to the host.
+* **Named Docker volumes:** Persistent data is stored separately from containers so database contents and website files survive container recreation.
+* **Nginx as the only public entry point:** External HTTPS traffic reaches the Nginx container, which communicates internally with the other services.
+* **Docker secrets:** Sensitive information such as passwords is stored outside images and managed separately from normal configuration values.
+
+### Comparison of Main Choices
+
+| Topic                            | Choice in this project                                                | Explanation                                                                                                                                                                                                                                         |
+| -------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Virtual Machines vs Docker       | Docker containers                                                     | Virtual machines include a complete guest operating system for every instance, making them heavier in terms of resources. Docker containers share the host kernel, start faster, and are better suited for lightweight service-based architectures. |
+| Secrets vs Environment Variables | Secrets for sensitive values, environment variables for configuration | Passwords and private credentials should not be stored directly in environment variables or images. Environment variables are appropriate for non-sensitive values such as domain names or service configuration.                                   |
+| Docker Network vs Host Network   | Docker bridge network                                                 | A Docker bridge network provides service isolation and internal DNS resolution between containers. Host networking removes this isolation by placing containers directly on the host network.                                                       |
+| Docker Volumes vs Bind Mounts    | Named Docker volumes                                                  | Named volumes are managed by Docker and are designed for persistent application data. Bind mounts directly link containers to specific host filesystem paths and are more dependent on the host structure.                                          |
 
 ## Instructions
-Requirements before running the project:
 
-1. Install Docker and Docker Compose.
-2. Create the host directories used for persistent storage:
-	- `/home/sohamdan/data/database`
-	- `/home/sohamdan/data/website`
-3. Create the runtime configuration file expected by the compose file at `srcs/.env`.
-4. Set the domain name to `sohamdan.42.fr` or another value that matches your local DNS or `/etc/hosts` entry.
-5. Add a local hosts entry such as `127.0.0.1 sohamdan.42.fr` if you want to access the site by domain.
+### Prerequisites
 
-Run the stack from the repository root:
+Before running the project, ensure that:
+
+1. Docker and Docker Compose are installed.
+2. The required persistent data directories exist:
+
+```
+/home/sohamdan/data/database
+/home/sohamdan/data/website
+/home/sohamdan/data/adminer
+/home/sohamdan/data/uptime
+```
+
+3. The environment configuration file exists:
+
+```
+srcs/.env
+```
+
+4. The domain name configured in the environment file is correctly mapped to your machine.
+
+Example hosts file entry:
+
+```
+127.0.0.1 sohamdan.42.fr
+```
+
+### Running the Project
+
+From the repository root, run:
 
 ```bash
 make
 ```
 
-Useful maintenance commands:
+The Makefile will build the required images and start all containers.
+
+Useful management commands:
 
 ```bash
-make down
-make restart
-make logs
-make fclean
+make build      # Build images
+make start      # Start containers
+make stop       # Stop containers
+make restart    # Restart containers
+make down       # Stop and remove containers
+make logs       # Display container logs
+make ps         # Show running containers
+make clean      # Remove containers and images
+make fclean     # Full cleanup including volumes
 ```
 
-After startup, open the site with HTTPS in your browser using the configured domain.
+Once the stack is running, access the website through HTTPS using the configured domain name.
 
 ## Resources
-Classic references used to understand and build this project:
 
-- Docker documentation: https://docs.docker.com/
-- Docker Compose documentation: https://docs.docker.com/compose/
-- WordPress documentation: https://wordpress.org/documentation/
-- WP-CLI documentation: https://wp-cli.org/
-- MariaDB documentation: https://mariadb.com/kb/en/documentation/
-- Nginx documentation: https://nginx.org/en/docs/
-- Debian documentation: https://www.debian.org/doc/
+Documentation and references used for this project:
 
-AI usage in this project:
+* Docker documentation: https://docs.docker.com/
+* Docker Compose documentation: https://docs.docker.com/compose/
+* WordPress documentation: https://wordpress.org/documentation/
+* WP-CLI documentation: https://wp-cli.org/
+* MariaDB documentation: https://mariadb.com/kb/en/documentation/
+* Nginx documentation: https://nginx.org/en/docs/
+* Debian documentation: https://www.debian.org/doc/
 
-- AI was used to draft and polish this README based on the repository contents.
-- AI helped organize the project description, installation steps, and comparison sections into a format that satisfies the 42 requirements.
-- No project source code or container logic was generated or changed by AI in this step; the content was written to document the existing implementation.
+### AI Usage
+
+AI was used during the documentation process to:
+
+* Help structure and improve this README according to the Inception subject requirements.
+* Organise explanations about Docker concepts, architecture choices, and comparisons.
+* Review documentation clarity and completeness.
+
+AI was not used to replace understanding of the project implementation. The infrastructure design, Dockerfiles, configuration files, and service setup were developed and tested as part of the project work.

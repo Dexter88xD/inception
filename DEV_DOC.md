@@ -1,62 +1,145 @@
 # Developer Documentation
 
 ## Environment Setup From Scratch
-Before launching the project, prepare the local machine with:
 
-- Docker and Docker Compose.
-- A domain entry for the project, such as `sohamdan.42.fr` mapped to `127.0.0.1` in the local hosts file.
-- The host directories used by the persistent volumes:
-  - `/home/sohamdan/data/database`
-  - `/home/sohamdan/data/website`
+Before building the project, prepare the development environment with:
 
-Create the runtime configuration file expected by the compose file at `srcs/.env`. It must provide the database, WordPress, and domain variables used by the containers.
+* Docker installed.
+* Docker Compose installed.
+* A local domain entry pointing the project domain to the machine.
 
-Keep any local secret material outside the image builds. The repository already includes a root `secrets/` directory for this purpose, while the compose file consumes runtime values from `srcs/.env`.
+Example hosts file entry:
+
+```text
+127.0.0.1 sohamdan.42.fr
+```
+
+Create the directories used by the persistent Docker volume storage:
+
+```text
+/home/sohamdan/data/database
+/home/sohamdan/data/website
+/home/sohamdan/data/adminer
+/home/sohamdan/data/uptime
+```
+
+Create the runtime configuration file:
+
+```text
+srcs/.env
+```
+
+The `.env` file contains non-sensitive configuration values used by Docker Compose, such as:
+
+* Domain name.
+* Database name.
+* Database user.
+* Service configuration values.
+
+Sensitive information such as passwords is stored separately in the project's `secrets/` directory and injected into the containers during startup.
+
+The Docker images do not contain credentials or persistent application data.
+
+---
 
 ## Build And Launch
-The project is managed from the repository root with the Makefile:
+
+The project is managed from the repository root using the Makefile.
+
+Build and start the complete infrastructure:
 
 ```bash
 make
 ```
 
-This runs the equivalent of building the images and starting the stack with Docker Compose.
+This command builds the required Docker images and launches the services defined in:
 
-If you want to build without starting containers:
+```text
+srcs/docker-compose.yml
+```
+
+To build the images without starting containers:
 
 ```bash
 make build
 ```
 
-The Docker Compose configuration used by the project is located at `srcs/docker-compose.yml`.
-
-## Container And Volume Management
-Useful commands provided by the Makefile:
+The project can also be managed directly with Docker Compose when debugging:
 
 ```bash
-make down
+docker compose -f srcs/docker-compose.yml up --build
+```
+
+---
+
+## Container Management
+
+The Makefile provides shortcuts for common operations:
+
+```bash
 make start
 make stop
 make restart
+make down
 make logs
 make ps
 make clean
 make fclean
 ```
 
-The persistent storage is configured in the compose file through two bind-backed Docker volumes:
+Useful Docker commands for development and debugging:
 
-- `database-volume` stores MariaDB data at `/home/sohamdan/data/database`.
-- `website-volume` stores the WordPress files at `/home/sohamdan/data/website`.
+```bash
+docker ps
+docker logs <container_name>
+docker exec -it <container_name> bash
+docker inspect <container_name>
+```
 
-Because the data lives on the host, container recreation does not erase the database or the WordPress installation files.
+These commands allow developers to check container status, inspect configuration, access running containers, and troubleshoot services.
 
-## Data Storage And Persistence
-The project keeps state outside the containers to make rebuilds safe.
+---
 
-- MariaDB data is stored under `/home/sohamdan/data/database`.
-- WordPress site files are stored under `/home/sohamdan/data/website`.
+## Volume Management And Persistence
 
-The service definitions in `srcs/docker-compose.yml` mount those paths into the containers, so the data persists across `down`, rebuilds, and container replacement as long as the host directories remain intact.
+The project uses Docker **named volumes** to store persistent application data.
 
-If you need to reset the stack completely, remove the host data directories only after confirming that you no longer need the stored database or website files.
+The volumes are configured in `srcs/docker-compose.yml`:
+
+| Volume            | Purpose                 | Storage location               |
+| ----------------- | ----------------------- | ------------------------------ |
+| `database-volume` | MariaDB database files  | `/home/sohamdan/data/database` |
+| `website-volume`  | WordPress website files | `/home/sohamdan/data/website`  |
+| `adminer-volume`  | Adminer data            | `/home/sohamdan/data/adminer`  |
+| `uptime-volume`   | Uptime Kuma data        | `/home/sohamdan/data/uptime`   |
+
+These are Docker-managed named volumes using the local volume driver. They allow application data to persist independently from the lifecycle of containers.
+
+Removing and recreating containers does not delete the stored data:
+
+```bash
+docker compose down
+docker compose up --build
+```
+
+The database, WordPress files, and bonus-service data remain available because they are stored in volumes rather than inside containers.
+
+---
+
+## Data Storage And Resetting The Project
+
+Persistent data is kept outside the container filesystem:
+
+* MariaDB stores its database files in `database-volume`.
+* WordPress stores website files in `website-volume`.
+* Bonus services use their own dedicated volumes.
+
+To completely reset the project, remove the Docker volumes and their stored data only after confirming that backups are not required.
+
+A full cleanup can be performed with:
+
+```bash
+make fclean
+```
+
+After removing persistent storage, the next project launch will create a fresh installation.

@@ -50,6 +50,7 @@ services:
     depends_on:
       - wordpress
       - adminer
+      - uptime-kuma
     restart: always
 
 #bonus services
@@ -84,6 +85,8 @@ services:
       - "21000-21010:21000-21010"
     networks:
       - inception-network
+    depends_on:
+      - wordpress
     secrets:
       - ftp_password
     restart: always
@@ -92,6 +95,16 @@ services:
     build: ./requirements/bonus/static-site
     image: static-site
     container_name: static-site
+    networks:
+      - inception-network
+    restart: always
+
+  uptime-kuma:
+    build: ./requirements/bonus/uptime-kuma
+    image: uptime-kuma
+    container_name: uptime-kuma
+    volumes:
+      - uptime-volume:/opt/uptime-kuma/data
     networks:
       - inception-network
     restart: always
@@ -120,6 +133,14 @@ volumes:
       type: none
       o: bind
       device: /home/sohamdan/data/adminer
+
+  uptime-volume:
+    name: uptime-volume
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/sohamdan/data/uptime
 
 networks:
   inception-network:
