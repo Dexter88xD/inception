@@ -12,6 +12,8 @@ This repository implements the infrastructure as a collection of independent Doc
 
 The Docker Compose configuration located at `srcs/docker-compose.yml` defines the services, networks, volumes, and secrets required by the stack. The root `Makefile` provides simple commands to build, start, stop, and manage the complete infrastructure.
 
+The public HTTPS entry points are handled by Nginx and include the main site plus the bonus subdomains `adminer.sohamdan.42.fr`, `static.sohamdan.42.fr`, and `uptime.sohamdan.42.fr`. FTP remains exposed directly on the host because it is a separate service endpoint.
+
 The project sources include:
 
 * Dockerfiles used to create each service image.
@@ -28,7 +30,7 @@ The stack uses Debian-based images and includes software components such as Ngin
 * **One service per container:** Each container has a single responsibility, making the architecture easier to understand, maintain, and debug.
 * **Dedicated Docker network:** Services communicate through an isolated bridge network instead of exposing unnecessary ports to the host.
 * **Named Docker volumes:** Persistent data is stored separately from containers so database contents and website files survive container recreation.
-* **Nginx as the only public entry point:** External HTTPS traffic reaches the Nginx container, which communicates internally with the other services.
+* **Nginx as the main public entry point:** External HTTPS traffic reaches the Nginx container, which proxies the main WordPress site and the bonus subdomains to their internal services.
 * **Docker secrets:** Sensitive information such as passwords is stored outside images and managed separately from normal configuration values.
 
 ### Comparison of Main Choices
@@ -95,6 +97,12 @@ make fclean     # Full cleanup including volumes
 ```
 
 Once the stack is running, access the website through HTTPS using the configured domain name.
+
+Bonus services are also available through their dedicated HTTPS subdomains:
+
+* `https://static.sohamdan.42.fr`
+* `https://uptime.sohamdan.42.fr`
+* `https://adminer.sohamdan.42.fr`
 
 ## Resources
 

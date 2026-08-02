@@ -40,6 +40,8 @@ Sensitive information such as passwords is stored separately in the project's `s
 
 The Docker images do not contain credentials or persistent application data.
 
+Public access is intentionally limited to the HTTPS reverse proxy and FTP. Adminer, the static site, and Uptime Kuma are served through Nginx subdomains rather than direct host-published ports.
+
 ---
 
 ## Build And Launch
@@ -57,6 +59,15 @@ This command builds the required Docker images and launches the services defined
 ```text
 srcs/docker-compose.yml
 ```
+
+Nginx handles the public HTTPS entry points for:
+
+* `sohamdan.42.fr`
+* `static.sohamdan.42.fr`
+* `uptime.sohamdan.42.fr`
+* `adminer.sohamdan.42.fr`
+
+FTP remains exposed directly on the host, while MariaDB, WordPress, Redis, Adminer, static-site, and Uptime Kuma stay on the internal Docker network.
 
 To build the images without starting containers:
 

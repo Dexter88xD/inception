@@ -17,7 +17,7 @@ Additional bonus services included in the stack:
 * **FTP:** Allows access to the WordPress files through FTP.
 * **Uptime Kuma:** Provides service monitoring.
 
-The database and internal services are isolated inside the Docker network. Users access the website through Nginx rather than connecting directly to backend services.
+The database and internal services are isolated inside the Docker network. Users access the website through Nginx rather than connecting directly to backend services. Adminer, the static site, and Uptime Kuma are also reachable through dedicated Nginx subdomains instead of direct host-published ports.
 
 ---
 
@@ -68,7 +68,14 @@ https://sohamdan.42.fr/wp-admin
 The database administration interface is available through Adminer:
 
 ```text
-https://sohamdan.42.fr/adminer
+https://adminer.sohamdan.42.fr
+```
+
+The bonus website and monitoring dashboard are available at:
+
+```text
+https://static.sohamdan.42.fr
+https://uptime.sohamdan.42.fr
 ```
 
 If the domain does not work, add an entry to your local hosts file:
@@ -129,6 +136,7 @@ The stack is working correctly when:
 * The WordPress website loads normally.
 * The WordPress administration panel is accessible.
 * Adminer can connect to the database.
+* The static bonus site and Uptime Kuma open through their subdomains.
 * Containers remain running without repeated restarts.
 * Redis and other bonus services start successfully if enabled.
 
