@@ -72,9 +72,20 @@ clean:
 	@$(COMPOSE) -f $(COMPOSE_FILE) down
 
 fclean: clean
-	@echo "$(BOLD_RED)Removing volumes...$(RESET)"
+	@echo "$(BOLD_RED)Removing volumes and images...$(RESET)"
 	@$(COMPOSE) -f $(COMPOSE_FILE) down -v --rmi local
 	@docker system prune -f
-	@echo "$(BOLD_GREEN)Docker environment cleaned!$(RESET)"
 
+	@echo "$(BOLD_RED)Cleaning data directories...$(RESET)"
+	@sudo rm -rf /home/sohamdan/data/database/*
+	@sudo rm -rf /home/sohamdan/data/website/*
+	@sudo rm -rf /home/sohamdan/data/adminer/*
+	@sudo rm -rf /home/sohamdan/data/uptime/*
+
+	@mkdir -p /home/sohamdan/data/database
+	@mkdir -p /home/sohamdan/data/website
+	@mkdir -p /home/sohamdan/data/adminer
+	@mkdir -p /home/sohamdan/data/uptime
+
+	@echo "$(BOLD_GREEN)Docker environment cleaned!$(RESET)"
 re: fclean all
